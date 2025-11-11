@@ -1,0 +1,61 @@
+-- =========================================================
+-- 1️⃣ Criação do banco de dados
+-- =========================================================
+CREATE DATABASE tasksch
+    WITH 
+	TEMPLATE = template0
+    OWNER = postgres
+    ENCODING = 'UTF8'
+    LC_COLLATE = 'pt_BR.UTF-8'
+    LC_CTYPE = 'pt_BR.UTF-8'
+    TABLESPACE = pg_default
+    CONNECTION LIMIT = -1;
+
+-- Conecta ao banco 
+\c tasksch;
+
+-- =========================================================
+-- 2️⃣ Tabela: users
+-- =========================================================
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =========================================================
+-- 3️⃣ Tabela: tasks
+-- =========================================================
+CREATE TABLE tasks (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    status VARCHAR(20) DEFAULT 'TODO' CHECK (status IN ('TODO', 'DOING', 'DONE')),
+    user_id INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_task_user FOREIGN KEY (user_id)
+        REFERENCES users (id)
+        ON DELETE CASCADE
+);
+
+-- =========================================================
+-- 4️⃣ Índices auxiliares
+-- =========================================================
+CREATE INDEX idx_tasks_user_id ON tasks(user_id);
+CREATE INDEX idx_tasks_status ON tasks(status);
+
+-- =========================================================
+-- 5️⃣ Inserções iniciais (opcional)
+-- =========================================================
+INSERT INTO users (name, email, password)
+VALUES 
+('Administrador', 'admin@tasksch.com', '123456');
+
+INSERT INTO tasks (title, description, status, user_id)
+VALUES
+('Criar estrutura do projeto', 'Configurar o projeto Spring Boot e PostgreSQL', 'DONE', 1),
+('Implementar API REST', 'Criar endpoints de CRUD de tarefas', 'DOING', 1),
+('Empacotar com Docker', 'Gerar imagem Docker e publicar na Azure', 'TODO', 1);
